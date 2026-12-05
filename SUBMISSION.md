@@ -2,7 +2,7 @@ Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
 Candidate Name: Kecia Prashant Tamhane
 Institution & Roll Identifier: Vellore Institute of Technology, Bhopal | 23BCE11658
 GitHub Repository Link: https://github.com/Kecia152/yubi-challenge-voice-audit
-Target Commit Hash: [PASTE_SHA_FROM_STEP_3]
+Target Commit Hash: 3f963c28fa5c461468dc14b8b58510f2cb552af0
 
 ## 1. Problem Definition
 Autonomous AI voice agents handling financial origination and collections at 100,000 daily calls pose severe regulatory and operational risks: leaking payment/KYC PII, quoting unapproved interest rates or loan caps, skipping mandatory recording disclosure or user consent, ignoring opt-out requests, or harassing borrowers outside permitted RBI hours. Evaluating safety with an LLM-as-a-judge is slow, non-deterministic, and expensive at 100k/day scale. This project builds a deterministic, fail-closed verification engine that audits every call transcript against strict mathematical, conversational, and operational invariants.
