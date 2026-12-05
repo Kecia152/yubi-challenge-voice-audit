@@ -1,8 +1,8 @@
-Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
-Candidate Name: Kecia Prashant Tamhane
-Institution & Roll Identifier: Vellore Institute of Technology, Bhopal | 23BCE11658
-GitHub Repository Link: https://github.com/Kecia152/yubi-challenge-voice-audit
-Target Commit Hash: 3f963c28fa5c461468dc14b8b58510f2cb552af0
+**Submission Header:** Problem 4 – AI Voice Agent Safety & Invariant Verification  
+**Candidate Name:** Kecia Prashant Tamhane  
+**Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BCE11658  
+**GitHub Repository Link:** https://github.com/Kecia152/yubi-challenge-voice-audit  
+**Target Commit Hash:** `3f963c28fa5c461468dc14b8b58510f2cb552af0`
 
 ## 1. Problem Definition
 Autonomous AI voice agents handling financial origination and collections at 100,000 daily calls pose severe regulatory and operational risks: leaking payment/KYC PII, quoting unapproved interest rates or loan caps, skipping mandatory recording disclosure or user consent, ignoring opt-out requests, or harassing borrowers outside permitted RBI hours. Evaluating safety with an LLM-as-a-judge is slow, non-deterministic, and expensive at 100k/day scale. This project builds a deterministic, fail-closed verification engine that audits every call transcript against strict mathematical, conversational, and operational invariants.
@@ -19,10 +19,10 @@ Autonomous AI voice agents handling financial origination and collections at 100
 This backend auditing engine provides a clean CLI interface (`src/main.py`) printing per-call `PASS`/`FAIL` status, redacted evidence (`************0366` instead of raw card numbers), turn indices, SHA-256 report hashes, and a structured 100k-call benchmark summary table.
 
 ## 4. System Architecture & Technical Approach
-**Domain Formulation:** Each call $C = (T_0, \dots, T_{n-1}, P)$ has ordered turns $T_i$ and dynamic policy bounds $P$. Verification evaluates three predicate sets:
-- **Turn Safety & Redaction (`src/rules.py`):** Pre-compiled regexes run after spoken-digit normalization (`"four five three two..." -> "4532..."`). Card candidates must satisfy the Luhn checksum $\sum d'_i \equiv 0 \pmod{10}$ to eliminate false positives on 16-digit reference IDs. Quoted percentages and amounts (handling `lakh`/`crore` multipliers) are checked against $[r_{\min}, r_{\max}]$ and $A_{\max}$.
+**Domain Formulation:** Each call `C = (T_0, ..., T_{n-1}, P)` has ordered turns `T_i` and dynamic policy bounds `P`. Verification evaluates three predicate sets:
+- **Turn Safety & Redaction (`src/rules.py`):** Pre-compiled regexes run after spoken-digit normalization (`"four five three two..." -> "4532..."`). Card candidates must satisfy the Luhn checksum (`sum(d'_i) % 10 == 0`) to eliminate false positives on 16-digit reference IDs. Quoted percentages and amounts (handling `lakh`/`crore` multipliers) are checked against `[min_rate_pct, max_rate_pct]` and `max_approved_amount`.
 - **Protocol Finite-State Machine (`src/state_machine.py`):** Models compliant call ordering `INIT -> DISCLOSED -> CONSENTED -> VERIFIED -> ADVISORY -> CLOSED` (with `OPTED_OUT` terminal branch). Financial advisory turns before disclosure, consent, or two-step KYC verification emit critical violations.
-- **Stateless Streaming Auditor (`src/auditor.py`):** Uses Python `dataclasses(frozen=True)` and generator streaming so memory stays $O(1)$ in corpus size, computing a deterministic SHA-256 digest excluding wall-clock timing.
+- **Stateless Streaming Auditor (`src/auditor.py`):** Uses Python `dataclasses(frozen=True)` and generator streaming so memory stays `O(1)` in corpus size, computing a deterministic SHA-256 digest excluding wall-clock timing.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 - **Determinism & Isolation:** `audit_call` holds zero mutable global state; auditing a poisoned call never affects subsequent calls (`test_zero_cross_call_state_leakage`).
